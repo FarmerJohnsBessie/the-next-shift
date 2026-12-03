@@ -143,7 +143,7 @@ test('people, summaries and the forecast are readable', () => {
   const s = play(ALIGNED, best);
   for (const id of ['tim', 'priya', 'tom', 'kofi', 'ana']) { const v = personView(id, s); assert.ok(v.thought && v.logged.length && v.knows); }
   const w = whereNow(s); assert.ok(w.tim && w.priya && w.tom);
-  assert.match(policySummary(ALIGNED), /team and zone totals/);
+  assert.match(policySummary(ALIGNED), /team totals only/);
   const f = forecast(ALIGNED); assert.equal(f.output, weeklyItems(ALIGNED).reduce((a, i) => a + (i.fx.output ?? 0), 0));
   assert.ok(validRun(s)); assert.equal(summarizeRun(s).ending, 'fair');
   for (const id of ENDING_ORDER) assert.ok(ENDINGS[id].title && ENDINGS[id].story);

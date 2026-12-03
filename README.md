@@ -8,13 +8,14 @@ No accounts, no installation, no analytics. Progress stays in the player’s own
 
 ## How it plays (10–15 minutes)
 
-1. **Write the rulebook.** Five dials, three options each: *Tracking*, *Targets*, *Incidents*, *Telling workers*, *Keeping data*. Presets: Max output, Middle road, Lock it down. Every option shows what it does to the meters each week.
-2. **Run five weeks.** The animated floor runs, then someone calls with a problem. Two calls per week, ten decisions in all. Hovering an option shows which meters it touches; keys 1–3 work too.
-3. **Watch five meters.** Orders, Safety, Health, Privacy, Trust. If any hits 0 the run ends early (walkout, burnout, accident, data scandal, or HQ replaces you).
-4. **Read the weekly wrap-up.** Every change is itemised: tap a meter row to see which rule, decision or ripple moved it. The rulebook can be changed between weeks.
-5. **Reach an ending.** Ten endings. The win, **The Fair Shift**, needs every meter at 50+ after week 5 *and* a handover rulebook that passes all four rules. The ending screen checks the rulebook against the rules, shows where Tim, Priya and Tom ended up, lists every decision, and compares with the previous run.
+**Goal:** after 5 weeks, all 5 meters (Orders, Safety, Health, Privacy, Trust) at 50 or more. Any meter at 0 ends the game.
 
-Two views on the floor show the same data from both sides: **Manager view** (names and pace numbers, zone heat maps, or robots only, depending on the rulebook) and **Worker view** (what people are thinking). Clicking anyone or anything on the floor shows what the system records about them.
+1. **Set 5 policies.** Tracking, Speed goals, Accidents, Telling workers, Keeping data. Nothing is picked at the start; the player chooses all five before week 1. Each option shows how it moves the meters every week, and a side panel shows where the meters would end up after 5 weeks from the policies alone.
+2. **Make 2 decisions a week.** Someone brings a problem; pick one of 2–3 responses (click or keys 1–3). Each choice moves the meters and can change a policy.
+3. **Adjust after each week.** The weekly results show what moved each meter. Policies can be changed between weeks and one last time after week 5.
+4. **See the ending.** Ten endings. The win, **The Fair Shift**, needs every meter at 50+ after week 5 *and* final policies that pass Team 12’s 4 rules. The ending screen says which of the two conditions passed or failed, shows the winning policies next to the player’s, checks the 4 rules, and lists every decision as a good, half-way or bad call.
+
+The floor has three views: **Floor**, **Your screen** (what the manager’s dashboard shows under the current policies) and **Workers** (how people feel). Clicking anyone or anything on the floor shows what the system records about them.
 
 ## The Fair Shift rules (refined alignment strategy)
 
@@ -23,7 +24,7 @@ Two views on the floor show the same data from both sides: **Manager view** (nam
 3. **A narrow incident exception.** Start with robot logs that identify no one; an independent reviewer may unlock the minimum identifying data for that incident window if a safety question is still open; every access logged; never reused for pace or discipline.
 4. **Notice, limits and remedies.** Plain-language notice before rollout; person–task links erased each shift (incident files kept until closed); workers can see, correct and appeal records; decisions based on banned data are void; a worker–management committee audits access.
 
-The in-game *Rules* page answers seven objections (managing poor performers, re-identification, safety needs, the loophole worry, consent, “just disclose it”, competitiveness) and links real-world anchors: the CNIL’s €32M fine against Amazon France Logistique, California’s AB 701 warehouse quota law, and Ontario’s electronic-monitoring policy requirement.
+The in-game *Team 12 rules* page answers seven objections (managing poor performers, re-identification, safety needs, the loophole worry, consent, “just disclose it”, competitiveness) and links real-world anchors: the CNIL’s €32M fine against Amazon France Logistique, California’s AB 701 warehouse quota law, and Ontario’s electronic-monitoring policy requirement.
 
 ## Design notes
 
@@ -33,7 +34,7 @@ The in-game *Rules* page answers seven objections (managing poor performers, re-
 
 ## Files
 
-- `dist/shift-content.mjs` — meters, rulebook dials, presets, the four rules, objections and sources, characters, events, ripples, endings. **Edit this to change the story or the balance.**
+- `dist/shift-content.mjs` — meters, policy options, presets (used by tests only), the four rules, objections and sources, characters, events, ripples, endings. **Edit this to change the story or the balance.**
 - `dist/shift-engine.mjs` — the deterministic game engine (pure functions, runs in Node for tests).
 - `dist/shift-floor.mjs` — the animated warehouse floor (Canvas 2D, no image assets).
 - `dist/shift-art.mjs` — SVG portraits and icons.
