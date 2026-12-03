@@ -70,7 +70,7 @@ export function currentEvent(s) {
   if (s.phase !== 'event' && s.phase !== 'outcome') return null;
   const id = s.phase === 'outcome' ? s.lastOutcome.eventId : eventIdFor(s);
   const e = EVENTS[id];
-  return { id, who: e.who, with: e.with ?? null, title: e.title, text: e.text(s), choices: e.choices(s), impact: s.currentImpact ?? null, week: s.week, slot: s.slot };
+  return { id, who: e.who, with: e.with ?? null, dials: e.dials ?? [], title: e.title, text: e.text(s), choices: e.choices(s), impact: s.currentImpact ?? null, week: s.week, slot: s.slot };
 }
 
 function applyFx(s, fx) {
@@ -173,14 +173,14 @@ export function nextWeek(state) {
 export function checkRules(policy, flags = {}) {
   const p = normalizePolicy(policy);
   const r1 =
-    p.tracking === 'individual' ? ['fail', 'Tracking is set to “Everything, by name.”']
+    p.tracking === 'individual' ? ['fail', 'Tracking is “Everything, by name,” so each person is scored.']
     : p.targets === 'ranking' ? ['fail', 'The leaderboard still ranks people.']
     : flags.autoWarnings ? ['fail', 'Automatic warnings are still on.']
     : ['pass', 'Nobody is scored or ranked as a person.'];
   const r2 =
     p.tracking === 'individual' ? ['fail', 'You use names, not team totals.']
     : flags.linkable ? ['fail', 'The “anonymous” Robot 07 numbers still point to Tim.']
-    : p.tracking === 'off' ? ['partial', 'Tracking is “Nothing,” so you have no team totals to find jams or plan.']
+    : p.tracking === 'off' ? ['partial', 'Tracking is “Nothing,” so there are no team totals to find jams or plan staff.']
     : ['pass', 'You run the warehouse on team totals.'];
   const r3 =
     p.incident === 'staged' ? ['pass', 'Robot data first, names only with approval.']
