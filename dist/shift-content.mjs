@@ -23,9 +23,9 @@ export const DIALS = [
     q: 'What do the robots record about workers?',
     why: 'The robots’ sensors can see every worker, all shift. You decide what gets saved and what managers see.',
     options: [
-      { id: 'individual', name: 'Everything, by name', desc: 'Each worker’s picks, speed, breaks and location are saved under their name. Managers can judge each person.', ex: 'Tim: 87 picks/hour, 3 breaks, 12 min standing still', fx: { output: 4, privacy: -10, trust: -3 } },
-      { id: 'aggregate', name: 'Team totals only', desc: 'Robots count work done (items picked) for each team or zone. No names, so nobody can see who did what.', ex: 'Zone B: 1,240 items picked today. Robots waiting in aisle 7', fx: { output: 3, privacy: -2 } },
-      { id: 'off', name: 'Nothing', desc: 'Robots only sense people so they don’t bump into them. No work is counted, so jams and slow spots are hard to find.', ex: '12 robots running, 2 charging', fx: { output: -7, safety: -2, privacy: 3 } },
+      { id: 'individual', name: 'Everything, by name', desc: 'Each worker’s picks, speed, breaks and location are saved under their name. Managers can judge each person.', fx: { output: 4, privacy: -10, trust: -3 } },
+      { id: 'aggregate', name: 'Team totals only', desc: 'Robots count work done (items picked) for each team or zone. No names, so nobody can see who did what.', fx: { output: 3, privacy: -2 } },
+      { id: 'off', name: 'Nothing', desc: 'Robots only sense people so they don’t bump into them. No work is counted, so jams and slow spots are hard to find.', fx: { output: -7, safety: -2, privacy: 3 } },
     ],
   },
   {
@@ -35,7 +35,7 @@ export const DIALS = [
     q: 'How do you get people to work fast?',
     why: 'Head office wants more orders out every week. You choose what kind of pressure to use.',
     options: [
-      { id: 'ranking', name: 'Leaderboard', desc: 'A big screen ranks every worker by speed, live. Top few get a bonus, bottom few get warnings. People rush and skip breaks to keep their rank.', ex: '#1 Lee 96/hr … #12 Ana 41/hr (warning)', exLabel: 'Big screen', fx: { output: 5, health: -9, trust: -3, safety: -3 }, needs: { tracking: 'individual' }, lock: 'Needs “Everything, by name” (it ranks people by name)' },
+      { id: 'ranking', name: 'Leaderboard', desc: 'A big screen ranks every worker by speed, live. Top few get a bonus, bottom few get warnings. People rush and skip breaks to keep their rank.', fx: { output: 5, health: -9, trust: -3, safety: -3 }, needs: { tracking: 'individual' }, lock: 'Needs “Everything, by name” (it ranks people by name)' },
       { id: 'team', name: 'Team bonus', desc: 'Each team gets a daily goal. If the team hits it, everyone gets a bonus. Nobody is ranked, but teammates may push each other to skip breaks.', fx: { output: 3, health: -3 } },
       { id: 'fixed', name: 'Fixed goals, no ranking', desc: 'Everyone has the same realistic daily goal, with time for breaks and training already built in. No ranking and no bonus race.', fx: { output: 1, health: 2 } },
     ],
@@ -44,7 +44,7 @@ export const DIALS = [
     id: 'incident',
     icon: 'alert',
     name: 'Accidents',
-    q: 'After a near-miss or accident, what data can investigators use?',
+    q: 'After an accident, what data can investigators use?',
     why: 'Robots sometimes nearly hit people. To fix the cause, someone has to look at what happened.',
     options: [
       { id: 'everything', name: 'Everything about the worker', desc: 'Investigators can open the worker’s whole history: speed, breaks, where they were all shift. It can be used against them, so people stop reporting near-misses.', fx: { privacy: -4, trust: -3, safety: -2 } },
@@ -56,7 +56,7 @@ export const DIALS = [
     id: 'notice',
     icon: 'megaphone',
     name: 'Telling workers',
-    q: 'What do workers know about the data on them?',
+    q: 'What do workers know about AMR data collection?',
     why: 'People can’t question data they don’t know exists.',
     options: [
       { id: 'none', name: 'Nothing', desc: 'It’s in the hiring paperwork, but nobody explains it. Most workers don’t know what’s recorded.', fx: { trust: -4 } },
