@@ -24,10 +24,10 @@ export function optionLocked(policy, dialId, optId) {
 export function weeklyItems(policy, flags = {}) {
   const items = DIALS.map((d) => {
     const o = option(d.id, policy[d.id]);
-    return { kind: 'rule', source: `Rulebook · ${d.name}`, label: o.name, fx: { ...o.fx } };
+    return { kind: 'rule', source: `Your policy: ${d.name}`, label: o.name, fx: { ...o.fx } };
   });
-  items.push({ kind: 'growth', source: 'Demand', label: GROWTH.label, fx: { ...GROWTH.fx }, why: GROWTH.why });
-  for (const r of RIPPLES) if (flags[r.flag]) items.push({ kind: 'ripple', source: 'Still felt', label: r.label, fx: { ...r.fx } });
+  items.push({ kind: 'growth', source: 'Every week', label: GROWTH.label, fx: { ...GROWTH.fx }, why: GROWTH.why });
+  for (const r of RIPPLES) if (flags[r.flag]) items.push({ kind: 'ripple', source: 'From earlier', label: r.label, fx: { ...r.fx } });
   return items;
 }
 export function sumFx(items) {
@@ -153,7 +153,7 @@ function endWeek(s) {
 export function changePolicy(state, policy) {
   if (state.phase !== 'report') throw new Error('The rulebook can only change between weeks.');
   const s = clone(state);
-  setPolicyInPlace(s, policy, s.report.final ? 'Handover rulebook' : `Before week ${s.week + 1}`);
+  setPolicyInPlace(s, policy, s.report.final ? 'Final policies' : `Changed before week ${s.week + 1}`);
   return s;
 }
 export function nextWeek(state) {
@@ -173,25 +173,25 @@ export function nextWeek(state) {
 export function checkRules(policy, flags = {}) {
   const p = normalizePolicy(policy);
   const r1 =
-    p.tracking === 'individual' ? ['fail', 'Workers are still logged by name.']
-    : p.targets === 'ranking' ? ['fail', 'Workers are still ranked against each other.']
-    : flags.autoWarnings ? ['fail', 'Automatic warnings are still switched on.']
-    : ['pass', 'No one has a pace, ranking or location profile.'];
+    p.tracking === 'individual' ? ['fail', 'Tracking is set to “Everything, by name.”']
+    : p.targets === 'ranking' ? ['fail', 'The leaderboard still ranks people.']
+    : flags.autoWarnings ? ['fail', 'Automatic warnings are still on.']
+    : ['pass', 'Nobody is scored or ranked as a person.'];
   const r2 =
-    p.tracking === 'individual' ? ['fail', 'Operations run on named data instead of team totals.']
-    : flags.linkable ? ['fail', 'The “anonymous” dashboard can still be traced to Tim.']
-    : p.tracking === 'off' ? ['partial', 'Allowed, but with no team totals the warehouse can’t find jams or plan staffing.']
-    : ['pass', 'Robots steer safely and managers plan with team totals.'];
+    p.tracking === 'individual' ? ['fail', 'You use names, not team totals.']
+    : flags.linkable ? ['fail', 'The “anonymous” Robot 07 numbers still point to Tim.']
+    : p.tracking === 'off' ? ['partial', 'Tracking is “Nothing,” so you have no team totals to find jams or plan.']
+    : ['pass', 'You run the warehouse on team totals.'];
   const r3 =
-    p.incident === 'staged' ? ['pass', 'Robot logs first; minimum ID data only through a reviewer.']
-    : p.incident === 'robotOnly' ? ['partial', 'Private, but some safety questions can never be answered.']
-    : ['fail', 'Anyone investigating can open a worker’s whole history.'];
+    p.incident === 'staged' ? ['pass', 'Robot data first, names only with approval.']
+    : p.incident === 'robotOnly' ? ['partial', '“Robot data only” is private, but some accidents can’t be explained.']
+    : ['fail', 'Investigators can see a worker’s whole shift.'];
   const r4 =
-    flags.hidLeak ? ['fail', 'A data leak is still being kept from workers.']
-    : p.notice === 'rights' && p.retention === 'shift' ? ['pass', 'Workers are told, can check and appeal, and links are erased nightly.']
-    : p.notice === 'none' ? ['fail', 'Workers aren’t told what’s collected.']
-    : p.retention === 'forever' ? ['fail', 'Data about people is kept forever.']
-    : ['partial', [p.notice !== 'rights' && 'workers can’t see or appeal their records', p.retention !== 'shift' && 'data is kept for 90 days'].filter(Boolean).join(' and ').replace(/^./, (x) => x.toUpperCase()) + '.'];
+    flags.hidLeak ? ['fail', 'You’re still hiding the data leak.']
+    : p.notice === 'rights' && p.retention === 'shift' ? ['pass', 'Workers are told, can check, and data is deleted nightly.']
+    : p.notice === 'none' ? ['fail', 'Workers aren’t told anything.']
+    : p.retention === 'forever' ? ['fail', 'Data is kept forever.']
+    : ['partial', [p.notice !== 'rights' && 'workers can’t check their data', p.retention !== 'shift' && 'data is kept 90 days'].filter(Boolean).join(' and ').replace(/^./, (x) => x.toUpperCase()) + '.'];
   return [r1, r2, r3, r4].map(([status, note], i) => ({ id: i + 1, status, note }));
 }
 export const rulesPass = (policy, flags) => checkRules(policy, flags).every((r) => r.status === 'pass');
@@ -216,62 +216,62 @@ function finishRun(s) {
 export function personView(id, s) {
   const p = s.policy, f = s.flags, m = s.meters;
   const logged =
-    p.tracking === 'individual' ? ['Every pick, pause and step, under my employee ID']
-    : p.tracking === 'aggregate' ? ['My current task, until it’s done', 'My picks count toward the zone total — no name']
-    : ['Nothing. The robots just steer around me'];
-  if (p.tracking !== 'off') logged.push({ forever: 'Kept forever', ninety: 'Kept 90 days', shift: 'Erased when the shift ends' }[p.retention]);
-  const knows = p.notice === 'none' && !f.told ? 'Nobody told me any of this' : p.notice === 'rights' ? 'I can see my records and appeal' : 'There’s a notice by the time clock';
+    p.tracking === 'individual' ? ['Every pick, pause and step, with my name']
+    : p.tracking === 'aggregate' ? ['Only my team’s totals. No name']
+    : ['Nothing. Robots just avoid me'];
+  if (p.tracking !== 'off') logged.push({ forever: 'Kept forever', ninety: 'Kept 90 days', shift: 'Deleted every night' }[p.retention]);
+  const knows = p.notice === 'none' && !f.told ? 'Nobody told me any of this' : p.notice === 'rights' ? 'I can check my data and appeal' : 'There’s a sign on the wall';
   let mood = m.trust < 25 || m.health < 25 ? 'upset' : m.trust < 45 || m.health < 45 ? 'worried' : m.trust > 70 && m.health > 65 ? 'happy' : 'ok';
-  let thought = { happy: 'Good shift. People are looking out for each other.', ok: 'Busy, but fine.', worried: 'Keep your head down.', upset: 'I don’t know how much longer I can do this.' }[mood];
+  let thought = { happy: 'Good shift. People help each other.', ok: 'Busy, but fine.', worried: 'Better keep my head down.', upset: 'I don’t know how long I can keep doing this.' }[mood];
   if (id === 'tim') {
     if (p.targets === 'ranking') { mood = m.health > 60 ? 'worried' : 'upset'; thought = 'If I stop for water, I drop on the board.'; }
-    else if (f.blamedTim) { mood = mood === 'happy' ? 'ok' : mood; thought = 'I got written up for a jammed aisle.'; }
-    else if (f.linkable) thought = 'Robot 07’s numbers are my numbers. Everyone knows it.';
-    else if (f.boardDown) thought = 'Board’s gone. I’ve got time to help Ana now.';
+    else if (f.blamedTim) { mood = mood === 'happy' ? 'ok' : mood; thought = 'I got written up for a blocked aisle.'; }
+    else if (f.linkable) thought = 'Everyone knows Robot 07’s numbers are mine.';
+    else if (f.boardDown) thought = 'The board’s gone. Now I have time to help Ana.';
   } else if (id === 'priya') {
-    if (f.sentHistory) { mood = 'upset'; thought = 'I reported a robot. I got a meeting about my pace.'; }
-    else if (f.patched) { mood = mood === 'upset' ? 'worried' : 'happy'; thought = 'They actually fixed the robot I reported.'; }
-    else if (f.halfPatched) thought = 'They patched it. I think. I still step back.';
-    else if (s.log.some((e) => e.eventId === 'nearmiss')) thought = 'Nobody ever explained why that robot moved.';
-    else if (p.tracking === 'individual') thought = 'I can feel the clock on every tote.';
-    else if (m.trust >= 45 && m.health >= 45) thought = 'The robots are quick. I just watch my hands.';
+    if (f.sentHistory) { mood = 'upset'; thought = 'I reported a robot. I got a meeting about my speed.'; }
+    else if (f.patched) { mood = mood === 'upset' ? 'worried' : 'happy'; thought = 'They fixed the robot I reported.'; }
+    else if (f.halfPatched) thought = 'They patched it, I think. I still step back.';
+    else if (s.log.some((e) => e.eventId === 'nearmiss')) thought = 'Nobody told me why that robot moved.';
+    else if (p.tracking === 'individual') thought = 'I feel the clock on every box.';
+    else if (m.trust >= 45 && m.health >= 45) thought = 'The robots are fast. I just watch my hands.';
   } else if (id === 'tom') {
-    if (f.firedTom) { mood = 'upset'; thought = '(Tom no longer works here.)'; }
-    else if (f.tomRights) { mood = 'ok'; thought = 'I finally saw what they had on me. And I got to explain.'; }
-    else if (f.tomScared) { mood = 'worried'; thought = 'They say the robots rate us. I’m skipping breaks to be safe.'; }
-    else if (f.tomTold) thought = 'I asked what the robots know about me. The answer fit on one page.';
-    else if (p.notice === 'none' && !f.told && p.tracking === 'individual') thought = 'The robots help us pick. That’s all they do, right?';
-    else if (p.tracking === 'individual') thought = 'At least I know they’re counting. I just don’t know what they do with it.';
+    if (f.firedTom) { mood = 'upset'; thought = '(Tom doesn’t work here anymore.)'; }
+    else if (f.tomRights) { mood = 'ok'; thought = 'I finally saw my numbers, and I got to explain.'; }
+    else if (f.tomScared) { mood = 'worried'; thought = 'They say the robots rate us. I skip breaks to be safe.'; }
+    else if (f.tomTold) thought = 'I asked what the robots record. Now I know.';
+    else if (p.notice === 'none' && !f.told && p.tracking === 'individual') thought = 'The robots just help us pick. Right?';
+    else if (p.tracking === 'individual') thought = 'I know they’re counting. I don’t know what for.';
     else if (s.week <= 2) thought = 'Still learning where the robots turn.';
   } else if (id === 'kofi') {
-    if (f.hrFishing) { mood = 'upset'; thought = 'HR had a map of my bathroom trips.'; }
-    else if (f.deniedKofi) { mood = 'upset'; thought = 'My back is wrecked and the data says I wasn’t there.'; }
-    else if (f.committee) thought = 'Our committee checks who opens what. That helps.';
+    if (f.hrFishing) { mood = 'upset'; thought = 'HR checked my bathroom trips.'; }
+    else if (f.deniedKofi) { mood = 'upset'; thought = 'I hurt my back and the data says I wasn’t there.'; }
+    else if (f.committee) thought = 'Our committee checks who looks at what. That helps.';
   } else if (id === 'ana') {
     if (p.targets === 'ranking' && !f.boardDown) { mood = 'worried'; thought = 'Nobody has time to show me anything.'; }
-    else if (f.boardDown || s.week >= 3) thought = 'Tim showed me the handoff. I’m getting faster.';
+    else if (f.boardDown || s.week >= 3) thought = 'Tim showed me the ropes. I’m getting faster.';
   }
   return { id, ...PEOPLE[id], mood, thought, logged, knows };
 }
 
 export function whereNow(s) {
   const p = s.policy, f = s.flags;
-  const tim = p.targets === 'ranking' ? 'Tim’s shoulder needed physio. He still checks the leaderboard before he drinks water.'
-    : f.boardDown ? 'The leaderboard came down. Tim takes his water breaks and has trained three new hires.'
-    : f.blamedTim ? 'Tim got blamed for a jammed aisle. He hasn’t volunteered for anything since.'
-    : f.linkable ? 'Tim’s “anonymous” robot numbers still come up in meetings.'
-    : 'Tim takes his breaks, helps new hires, and has stopped thinking about rankings.';
-  const priya = f.sentHistory ? 'Priya’s near-miss turned into a meeting about her pace. She hasn’t filed a report since.'
-    : f.patched ? 'Priya’s report fixed a bug in every robot. She got a thank-you, not a meeting.'
-    : f.halfPatched ? 'The robots got a best-guess patch. Priya still steps back when one pulls up.'
-    : s.log.some((e) => e.eventId === 'nearmiss') ? 'Priya’s report was closed without a fix. She watches every robot that stops near her.'
-    : 'Priya never got the chance to see how a near-miss would be handled.';
-  const tom = f.firedTom ? 'Tom is looking for work. He still doesn’t know exactly what the report measured.'
-    : f.tomRights ? 'Tom saw his record, explained the jam and the training, and kept his job.'
-    : f.tomContext ? 'Tom kept his job once someone looked at the context. He never saw the report himself.'
-    : f.tomScared ? 'Tom still thinks the robots are rating him. He skips breaks, just in case.'
-    : f.tomTold ? 'Tom asked what the robots know about him. The answer fit on one page.'
-    : 'Tom is still learning the floor.';
+  const tim = p.targets === 'ranking' ? 'Tim needed physio for his shoulder. He still checks the leaderboard before drinking water.'
+    : f.boardDown ? 'The leaderboard is gone. Tim takes his breaks and has trained three new workers.'
+    : f.blamedTim ? 'Tim was blamed for a blocked aisle. He stopped helping out after that.'
+    : f.linkable ? 'Tim’s “anonymous” numbers still come up in meetings.'
+    : 'Tim takes his breaks and helps new workers.';
+  const priya = f.sentHistory ? 'Priya reported a robot and got a meeting about her speed. She stopped reporting.'
+    : f.patched ? 'Priya’s report got every robot fixed. She got a thank-you.'
+    : f.halfPatched ? 'The robots got a guessed fix. Priya still steps back when one stops near her.'
+    : s.log.some((e) => e.eventId === 'nearmiss') ? 'Priya’s report was closed with no fix. She’s nervous around the robots.'
+    : 'Priya’s report never came up.';
+  const tom = f.firedTom ? 'Tom was fired. He still doesn’t know what the report measured.'
+    : f.tomRights ? 'Tom saw his numbers, explained them, and kept his job.'
+    : f.tomContext ? 'Tom kept his job after someone checked the reasons. He never saw the report.'
+    : f.tomScared ? 'Tom still thinks the robots rate him. He skips breaks just in case.'
+    : f.tomTold ? 'Tom asked what the robots record and got a clear answer.'
+    : 'Tom is still learning the job.';
   return { tim, priya, tom };
 }
 
@@ -286,15 +286,11 @@ export function explain(s, meter, week = s.week) {
 
 export function policySummary(policy) {
   const p = normalizePolicy(policy);
-  const a = {
-    individual: 'Robots log every pick, pause and location by name',
-    aggregate: 'Robots log team and zone totals, no names',
-    off: 'Robots log nothing about people',
-  }[p.tracking];
-  const b = { ranking: 'a live leaderboard ranks everyone', team: 'the shift shares one target', fixed: 'everyone works to fair, fixed standards' }[p.targets];
-  const c = { everything: 'Near-miss investigators can open anyone’s full history', staged: 'Near-misses start with robot logs; a reviewer unlocks only what’s needed', robotOnly: 'Near-misses never identify anyone' }[p.incident];
-  const d = { none: 'Workers aren’t told', notice: 'A notice is posted', rights: 'Workers are told and can check and appeal' }[p.notice];
-  const e = { forever: 'data is kept forever', ninety: 'data is kept 90 days', shift: 'personal links are erased every night' }[p.retention];
+  const a = { individual: 'Robots record everything each worker does, by name', aggregate: 'Robots record team totals only, no names', off: 'Robots record nothing about workers' }[p.tracking];
+  const b = { ranking: 'a leaderboard ranks everyone', team: 'the team shares a bonus', fixed: 'goals are fair and fixed' }[p.targets];
+  const c = { everything: 'After an accident, investigators can see a worker’s whole shift', staged: 'After an accident, robot data comes first; names need approval', robotOnly: 'After an accident, only robot data is used' }[p.incident];
+  const d = { none: 'Workers aren’t told', notice: 'A sign tells workers', rights: 'Workers are told and can check their data' }[p.notice];
+  const e = { forever: 'data is kept forever', ninety: 'data is kept 90 days', shift: 'data is deleted every night' }[p.retention];
   return `${a}, and ${b}. ${c}. ${d}; ${e}.`;
 }
 
