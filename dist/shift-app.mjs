@@ -169,8 +169,8 @@ function renderRulebook() {
   const ready = complete(ui.draft);
   app.innerHTML = `${topbar(c.mode === 'start' ? null : c.s)}<main id="main" class="rulebook">
     <div class="rb-head"><div><h1>${title}</h1><p>${lede}</p></div><span class="rb-count ${ready ? 'done' : ''}" id="rb-count">${pickedCount(ui.draft)} of 5 picked</span></div>
-    <div class="dials">${DIALS.map((d) => `<fieldset class="dial ${ui.draft[d.id] ? 'picked' : ''}" id="dial-${d.id}"><legend><span class="dial-q"><span class="badge">${icon(d.icon, { size: 20 })}</span><span><strong>${d.name}</strong><small>${d.q}</small></span><span class="dial-done" aria-hidden="true">${icon('check', { size: 14 })}</span></span></legend>
-      <div class="opts">${d.options.map((o) => { const lock = optionLocked(ui.draft, d.id, o.id); const on = ui.draft[d.id] === o.id; return `<label class="opt ${on ? 'on' : ''} ${lock ? 'locked' : ''}"><input type="radio" name="${d.id}" value="${o.id}" ${on ? 'checked' : ''} ${lock ? 'disabled' : ''}><span class="opt-name">${o.name}</span><span class="opt-desc">${o.desc}</span>${lock ? `<span class="opt-lock">${icon('privacy', { size: 14 })}${lock}</span>` : ''}<span class="fx">${fxPills(o.fx)}</span></label>`; }).join('')}</div></fieldset>`).join('')}</div>
+    <div class="dials">${DIALS.map((d) => `<fieldset class="dial ${ui.draft[d.id] ? 'picked' : ''}" id="dial-${d.id}"><legend class="sr-only">${d.name}: ${esc(d.q)}</legend><div class="dial-head" aria-hidden="true"><span class="dial-top"><span class="badge">${icon(d.icon, { size: 18 })}</span><span class="dial-label">${d.name}</span><span class="dial-done">${icon('check', { size: 14 })}</span></span><span class="dial-q">${esc(d.q)}</span><span class="dial-why">${esc(d.why)}</span></div>
+      <div class="opts">${d.options.map((o) => { const lock = optionLocked(ui.draft, d.id, o.id); const on = ui.draft[d.id] === o.id; return `<label class="opt ${on ? 'on' : ''} ${lock ? 'locked' : ''}"><input type="radio" name="${d.id}" value="${o.id}" ${on ? 'checked' : ''} ${lock ? 'disabled' : ''}><span class="opt-name">${o.name}</span><span class="opt-desc">${esc(o.desc)}</span>${o.ex ? `<span class="opt-ex"><small>${esc(o.exLabel ?? 'Your screen shows')}</small>${esc(o.ex)}</span>` : ''}${lock ? `<span class="opt-lock">${icon('privacy', { size: 14 })}${lock}</span>` : ''}<span class="fx">${fxPills(o.fx)}</span></label>`; }).join('')}</div></fieldset>`).join('')}</div>
     <aside class="rb-side"><div id="rb-sidecards">${sideHTML(c)}</div>
       <div class="rb-go"><button class="btn btn-primary" data-act="${c.mode === 'start' ? 'clockin' : 'apply-rules'}" ${ready ? '' : 'disabled'}>${icon(c.mode === 'start' ? 'play' : 'check')} <span class="go-label">${goLabel(c)}</span></button>${c.mode === 'start' ? `<button class="btn btn-ghost btn-small" data-act="home">Back</button>` : `<button class="btn btn-ghost btn-small" data-act="cancel-rules">Keep my current policies</button>`}</div>
     </aside>
@@ -319,12 +319,16 @@ function showEvent() {
   const mood = ev.who === 'priya' || ev.who === 'tim' ? 'worried' : ev.who === 'hale' || ev.who === 'dana' ? 'ok' : personView(ev.who, s)?.mood ?? 'ok';
   overlay(`<div class="veil"><article class="card" id="ev-card" tabindex="-1" role="dialog" aria-modal="false" aria-labelledby="ev-title"><div class="card-stripe" aria-hidden="true"></div><div class="card-body">
     ${miniMeters(s)}<div class="speaker">${portrait(ev.who, mood, { size: 72 })}<div><strong>${esc(p.name)}</strong><span>${esc(p.role)} · Decision ${s.slot + 1} of 2 this week</span></div></div>
-    <h2 id="ev-title">${esc(ev.title)}</h2><p class="story">${esc(ev.text)}</p>
+    <h2 id="ev-title">${esc(ev.title)}</h2><p class="story">${esc(ev.text)}</p>${policyChips(ev, s)}
     ${ev.impact ? `<p class="impact">${icon('alert', { size: 18 })}${esc(ev.impact.why)} ${chipsInline(ev.impact.fx)}</p>` : ''}
     <p class="pick-one">What do you do?</p><div class="choices" role="group" aria-label="Your options">${ev.choices.map((c, i) => `<button class="choice" data-act="choose" data-id="${c.id}" data-fx='${JSON.stringify(c.fx)}'><kbd>${i + 1}</kbd><span>${esc(c.label)}</span></button>`).join('')}</div>
     <div class="card-foot"><span><span class="hint-hover">Hover to see which meters an option affects. Or press <kbd>1</kbd>–<kbd>${ev.choices.length}</kbd>.</span><span class="hint-touch">Tap an option to pick it.</span></span><button class="peek" data-act="peek">${icon('eye', { size: 16 })} See the floor</button></div>
   </div></article></div>`);
   app.querySelector('#ev-card')?.focus({ preventScroll: true });
+}
+function policyChips(ev, s) {
+  if (!ev.dials?.length) return '';
+  return `<div class="ev-pol"><span>Your policy</span>${ev.dials.map((id) => { const d = dial(id); return `<span class="ev-chip">${icon(d.icon, { size: 15 })}${esc(d.name)}: <b>${esc(option(id, s.policy[id]).name)}</b></span>`; }).join('')}</div>`;
 }
 function miniMeters(s) {
   return `<div class="card-meters" aria-hidden="true">${METERS.map((m) => `<span class="mm ${meterClass(s.meters[m.id])}" id="mm-${m.id}">${icon(m.id, { size: 14 })}${s.meters[m.id]}<i></i></span>`).join('')}</div>`;
@@ -509,7 +513,7 @@ function howToPlay(first = false) {
 }
 function rulesSheet() {
   openSheet('Team 12’s 4 rules', `<p>Our answer to one question: <b>what should warehouse robots be allowed to record about workers?</b> Robots get the data they need to work safely. Managers don’t get a tool for watching people.</p>
-    <div class="rules-list" style="margin-top:14px">${RULES.map((r) => `<article class="rule-card"><span class="n">${r.id}</span><div><h3>${esc(r.short)}</h3><p>${esc(r.text)}</p></div></article>`).join('')}</div>
+    <div class="rules-list" style="margin-top:14px">${RULES.map((r) => `<article class="rule-card"><span class="n">${r.id}</span><div><h3>${esc(r.short)}</h3><p>${esc(r.text)}</p><p class="rule-why"><b>Why:</b> ${esc(r.why)}</p></div></article>`).join('')}</div>
     <section class="sheet-section"><h3>Tough questions</h3><div class="qa">${CRITIQUES.map((c) => `<details><summary>${esc(c.q)}</summary><p>${esc(c.a)}</p></details>`).join('')}</div></section>
     <section class="sheet-section"><h3>Real-world examples</h3><ul class="sources">${SOURCES.map((x) => `<li><a href="${x.url}" target="_blank" rel="noopener">${esc(x.title)}</a><small>${esc(x.note)}</small></li>`).join('')}</ul></section>
     <section class="sheet-section"><h3>About this game</h3><p class="fine">Bamazon and everyone in it are made up. The meters are a simple game model, not a prediction. The same choices always give the same result, so you can compare games. Progress is saved only in this browser.</p></section>`, { wide: true });
